@@ -87,6 +87,7 @@
   }
   async function preparePhoto(file) {
     if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+    const needsConversion = /image\/hei[cf]/i.test(file.type);
     const url = URL.createObjectURL(file);
     try {
       const image = new Image();
@@ -96,7 +97,7 @@
         image.src = url;
       });
       const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
-      if (scale === 1 && file.size <= 6 * 1024 * 1024) return file;
+      if (!needsConversion && scale === 1 && file.size <= 6 * 1024 * 1024) return file;
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -104,8 +105,11 @@
       if (!context) return file;
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.86));
-      return blob && blob.size < file.size ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
-    } catch { return file; }
+      return blob && (needsConversion || blob.size < file.size) ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
+    } catch {
+      if (needsConversion) throw new Error('此设备无法预览 HEIC 照片，请选择 JPEG 或 PNG 版本');
+      return file;
+    }
     finally { URL.revokeObjectURL(url); }
   }
   // A single photo picker on the home page uploads directly to the shared server.
