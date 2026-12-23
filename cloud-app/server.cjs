@@ -142,7 +142,9 @@ async function handle(req, res) {
   json(res, 404, { error: '未找到' });
 }
 async function start() {
-  if (process.env.RAILWAY_ENVIRONMENT && !storagePath) {
+  const onRailway = process.env.RAILWAY_PROJECT_ID || process.env.RAILWAY_SERVICE_ID ||
+    process.env.RAILWAY_ENVIRONMENT_ID || process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT;
+  if (onRailway && !storagePath) {
     throw new Error('请先为服务挂载持久卷，或设置 MEMORY_DATA_DIR 指向持久目录');
   }
   await fs.mkdir(imageDir, { recursive: true });
