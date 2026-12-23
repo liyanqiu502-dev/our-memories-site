@@ -1,0 +1,12 @@
+{
+  "name": "our-memories-photo-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared photo memories website",
+  "scripts": {
+    "start": "node cloud-app/server.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
